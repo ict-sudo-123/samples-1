@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DepEd NCAE Mock Exam Portal</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to right, #0b4f6c, #0a2e4f);
+  color: #fff;
+  padding: 12px 30px;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.header-left img { height: 45px; }
+.header-title strong { font-size: 18px; }
+.header-title span { font-size: 14px; letter-spacing: 2px; }
+
+/* MAIN */
+.main {
+  display: flex;
+  min-height: calc(100vh - 70px);
+}
+.left {
+  flex: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.left img { max-width: 90%; }
+
+.right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f8fb;
+}
+
+/* LOGIN BOX */
+.login-box {
+  background: #ffffff;
+  padding: 30px;
+  width: 360px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.login-box h2 { margin-top: 0; color: #555; }
+.field { margin-bottom: 15px; }
+.field label { font-size: 14px; color: #555; }
+.field input { width: 100%; padding: 10px; font-size: 15px; }
+.login-btn {
+  width: 100%;
+  padding: 10px;
+  background: #1e88e5;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.login-btn:hover { background: #1565c0; }
+.alt-login { margin-top: 15px; text-align: center; font-size: 14px; color: #555; }
+.alt-btn {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: not-allowed;
+  background: #e0e0e0;
+}
+.forgot { margin-top: 12px; text-align: center; font-size: 14px; color: #1e88e5; }
+
+/* QUIZ */
+#quiz {
+  display: none;
+  max-width: 700px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.question { font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+.choice {
+  display: block;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.choice:hover { background: #f1f5f9; }
+.choice.selected { background: #cce5ff; border-color: #1e88e5; }
+.next-btn {
+  margin-top: 15px;
+  padding: 10px 20px;
+  font-size: 15px;
+}
+.result {
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Department_of_Education.svg">
+    <div class="header-title">
+      <strong>DEPARTMENT OF EDUCATION</strong><br>
+      <span>LEARNING MANAGEMENT SYSTEM</span>
+    </div>
+  </div>
+  <div>ICT4ALS</div>
+</div>
+
+<!-- LOGIN PORTAL -->
+<div class="main" id="portal">
+  <div class="left">
+    <img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+  </div>
+
+  <div class="right">
+    <div class="login-box">
+      <h2>Access to the platform</h2>
+
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="studentName">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="studentID">
+      </div>
+
+      <button class="login-btn" onclick="login()">Log in</button>
+
+      <div class="alt-login">Log in using your account on:</div>
+      <button class="alt-btn">Sign in using DepEd Google Account</button>
+      <button class="alt-btn">Sign in using DepEd Microsoft Account</button>
+
+      <div class="forgot">Forgotten your username or password?</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="question" id="question"></div>
+  <div id="choices"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+
+<script>
+// SAMPLE LOGIN CREDENTIALS
+const accounts = {
+  "student01": "ncae01",
+  "student02": "ncae02",
+  "student03": "ncae03",
+  "student04": "ncae04",
+  "student05": "ncae05"
+};
+
+// SAMPLE 5-QUESTION TEST
+const questions = [
+  { q: "1. Synonym of HAPPY", c: ["Angry","Joyful","Sad","Tired"], a: 1 },
+  { q: "2. Antonym of DANGEROUS", c: ["Risky","Safe","Deadly","Harmful"], a: 1 },
+  { q: "3. 5 + 7 = ?", c: ["10","11","12","13"], a: 2 },
+  { q: "4. Capital of the Philippines", c: ["Cebu","Manila","Davao","Baguio"], a: 1 },
+  { q: "5. Which is a verb?", c: ["Book","Run","Blue","Happy"], a: 1 }
+];
+
+let index = 0;
+let score = 0;
+let selected = null;
+
+function login() {
+  const u = document.getElementById("studentName").value.trim();
+  const p = document.getElementById("studentID").value.trim();
+
+  if (!u || !p) { alert("Please enter username and password"); return; }
+
+  if (accounts[u] && accounts[u] === p) {
+    document.getElementById("portal").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    loadQuestion();
+  } else {
+    alert("Invalid username or password");
+  }
+}
+
+function loadQuestion() {
+  selected = null;
+  document.getElementById("question").innerText = questions[index].q;
+  const cDiv = document.getElementById("choices");
+  cDiv.innerHTML = "";
+  questions[index].c.forEach((c,i)=>{
+    const d = document.createElement("div");
+    d.className = "choice";
+    d.innerText = c;
+    d.onclick = () => {
+      selected = i;
+      // highlight selection
+      const allChoices = document.querySelectorAll('.choice');
+      allChoices.forEach(ch => ch.classList.remove('selected'));
+      d.classList.add('selected');
+    }
+    cDiv.appendChild(d);
+  });
+
+  // Change button text on last question
+  const btn = document.getElementById("nextBtn");
+  if(index === questions.length - 1){
+    btn.innerText = "Submit";
+  } else {
+    btn.innerText = "Next";
+  }
+}
+
+function nextQuestion() {
+  if(selected === null){ alert("Please select an answer"); return; }
+  if(selected === questions[index].a) score++;
+  index++;
+  if(index < questions.length){ loadQuestion(); }
+  else {
+    // Display result
+    document.getElementById("quiz").innerHTML =
+      `<div class="result">Test Completed<br>Score: ${score} / ${questions.length}</div>`;
+
+    // Send result to Google Sheets
+    const payload = {
+        username: document.getElementById("studentName").value,
+        score: score,
+        total: questions.length
+    };
+
+    fetch("https://script.google.com/macros/s/AKfycbyBF_AtQ_tdcN61DPM-6DwByhyKjU9Emqf4NmhxMcHoOIOjWOqCPdB1FSxBzYvZldfi9g/exec", {
+        method: "POST",
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => console.log("Result saved to sheet:", data))
+    .catch(err => console.error("Error saving result:", err));
+  }
+}
+</script>
+
+</body>
+</html>
